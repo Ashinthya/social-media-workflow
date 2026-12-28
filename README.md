@@ -41,6 +41,27 @@ You need a Windows computer, [Node.js](https://nodejs.org) 22.16 or newer, and a
 
 Keep the window open and the computer awake: turn off sleep under Windows Settings, System, Power. The app remembers everything, so next time just double-click `start.bat`.
 
+## Run it online (optional)
+
+The app can also run on [Render](https://render.com) without your computer, using only free plans. The code is the same: with a `DATABASE_URL` it stores everything in an online Postgres database, and with an `ADMIN_PASSWORD` its pages need a password.
+
+**1. Database.** Create a free [Supabase](https://supabase.com) project. Give it a long database password made of letters and numbers only, and keep it. Then choose **Connect**, **Session pooler**, copy the address, and replace the `[YOUR-PASSWORD]` part, brackets included, with that password.
+
+**2. Render.** Put this repository on GitHub. In Render choose **New**, **Blueprint**, and pick the repository; `render.yaml` fills in the rest. Render asks for two values:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | The Supabase address from step 1 |
+| `ADMIN_PASSWORD` | A new password of at least 12 characters, for opening the setup page |
+
+**3. Keep it awake.** Free Render apps sleep after 15 minutes without visitors. In a free [UptimeRobot](https://uptimerobot.com) account, add an HTTP monitor for `https://YOUR-APP.onrender.com/health` every 5 minutes.
+
+**4. Move over from the laptop.** On the laptop's setup page choose **Unlink this number**, then close the app. Open the Render address, log in, and do the four setup steps there. To go back to the laptop, do the same in the other direction.
+
+**Use only one copy at a time.** If the laptop and Render are both linked to WhatsApp, every flyer is published twice.
+
+Scheduled times use Sri Lanka time. Change `TZ` in `render.yaml` for another country.
+
 ## Tools
 
 | Tool | Job |
@@ -48,6 +69,7 @@ Keep the window open and the computer awake: turn off sleep under Windows Settin
 | [Node.js](https://nodejs.org) | Runs the app, and stores its data in SQLite |
 | [Baileys](https://baileys.wiki) | Reads the WhatsApp group, replies in it, posts to the Channel |
 | [Buffer API](https://developers.buffer.com) (free plan) | Publishes to Facebook, Instagram and LinkedIn |
+| [Render](https://render.com), [Supabase](https://supabase.com), [UptimeRobot](https://uptimerobot.com) | Only for running it online, all on free plans |
 | [sharp](https://sharp.pixelplumbing.com) | Prepares the images |
 | Claude Code | Used to write the code |
 
@@ -81,13 +103,17 @@ Reply in the group: ✅ or ❌ for each platform, with links
 | `src/whatsapp.js` | WhatsApp group and Channel |
 | `src/buffer.js` | Facebook, Instagram and LinkedIn |
 | `src/publisher.js` | The workflow, schedule, retries and group reply |
-| `src/web.js`, `public/` | Setup and status page |
+| `src/web.js`, `src/login.js`, `public/` | Setup and status page, and its password |
+| `src/db.js`, `src/postgres.js` | Storage on this computer or online |
+| `render.yaml` | Settings for Render |
 
 Run the tests with `npm test`.
 
 ## Keys and privacy
 
 There are no keys or passwords in the code. The Buffer key, WhatsApp login and flyers are stored in the `data` folder on this computer, which Git ignores. Never share that folder: it gives access to the WhatsApp account. The setup page can only be opened on this computer.
+
+When it runs online, that data is in your Supabase database instead, and the two secrets are in Render's environment settings. The connection to the database is encrypted and checked, and the setup page needs the password.
 
 ## If something goes wrong
 
@@ -97,4 +123,6 @@ There are no keys or passwords in the code. The Buffer key, WhatsApp login and f
 | A platform says it is disconnected | Reconnect it in Buffer, choose **Check accounts again** in Setup, then **Try again** |
 | WhatsApp asks for a new QR code | The number was unlinked on the phone. Scan the code again |
 | "Another copy of this app is using this number" | Close the other copy and restart this one |
-| Something else | Look in `data/app.log` |
+| The Render page says "Cannot start" in its logs | The message names the setting to correct under **Environment** |
+| The Render page is slow to open | It was asleep. Check the UptimeRobot monitor |
+| Something else | Look in `data/app.log`, or in **Logs** on Render |

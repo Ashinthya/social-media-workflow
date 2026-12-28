@@ -35,8 +35,15 @@ async function fitInstagram(image, width, height) {
   if (ratio === target) return jpeg(sharp(image).resize(w, h, { fit: 'fill' }))
 
   const [background, flyer] = await Promise.all([
-    sharp(image).resize(w, h, { fit: 'cover' }).blur(40).modulate({ brightness: 0.8 }).toBuffer(),
+    softBackground(image, w, h),
     sharp(image).resize(w, h, { fit: 'inside' }).toBuffer(),
   ])
   return jpeg(sharp(background).composite([{ input: flyer, gravity: 'centre' }]))
+}
+
+/** Blurring a small copy and enlarging it looks the same and is much faster on a small server. */
+async function softBackground(image, w, h) {
+  const small = await sharp(image)
+    .resize(Math.round(w / 8), Math.round(h / 8), { fit: 'cover' }).blur(5).modulate({ brightness: 0.8 }).toBuffer()
+  return sharp(small).resize(w, h, { fit: 'fill', kernel: 'cubic' }).toBuffer()
 }

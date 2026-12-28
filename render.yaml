@@ -1,0 +1,17 @@
+# Runs the app on Render's free plan. See "Run it online" in README.md.
+services:
+  - type: web
+    name: post-once
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: TZ # times like "#post 8pm" are read in this time zone
+        value: Asia/Colombo
+      - key: DATABASE_URL # Render asks for these two. Never write them in this file.
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -25,6 +25,7 @@ async function call(path, body) {
     headers: { 'Content-Type': 'application/json', 'X-Post-Once': '1' },
     body: JSON.stringify(body),
   })
+  if (res.status === 401) location.href = '/login'
   const data = await res.json()
   if (!res.ok) throw new Error(data.error ?? 'Something went wrong.')
   return data
@@ -40,7 +41,9 @@ async function refresh() {
     state = await call('/api/state')
   } catch {
     setText($('headline'), 'The app is not running')
-    setText($('subline'), 'Open it again with start.bat. This page reconnects by itself.')
+    setText($('subline'), ['localhost', '127.0.0.1'].includes(location.hostname)
+      ? 'Open it again with start.bat. This page reconnects by itself.'
+      : 'The server may be starting, which can take a few minutes. This page reconnects by itself.')
     return
   }
   render()
@@ -48,6 +51,7 @@ async function refresh() {
 
 function render() {
   const { whatsapp, missing } = state
+  $('log-out').hidden = !state.canLogOut
   renderHeadline(whatsapp, missing)
   renderView()
   renderSetup()
@@ -223,6 +227,10 @@ $('reload-groups').addEventListener('click', loadGroups)
 $('reload-accounts').addEventListener('click', () => run($('reload-accounts'), $('buffer-error'), () => call('/api/buffer-refresh', {})))
 $('unlink').addEventListener('click', () => {
   if (confirm('Unlink this number? You will need to scan a new QR code.')) run($('unlink'), $('wa-problem'), () => call('/api/unlink', {}))
+})
+$('log-out').addEventListener('click', async () => {
+  await call('/api/logout', {})
+  location.href = '/login'
 })
 addEventListener('hashchange', () => state && render())
 

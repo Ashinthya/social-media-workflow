@@ -1,9 +1,7 @@
 // The WhatsApp side: reads the group, replies in it, and posts to the Channel.
 
-import { rm } from 'node:fs/promises'
 import makeWASocket, {
   BufferJSON, DisconnectReason, extractMessageContent, generateMessageIDV2, makeCacheableSignalKeyStore, toNumber,
-  useSqliteAuthState,
 } from 'baileys'
 
 const ACK = 2 // WhatsApp's server has the message
@@ -12,7 +10,7 @@ const FAILED = 0
 export const packMessage = message => JSON.stringify(message, BufferJSON.replacer)
 export const unpackMessage = text => (text ? JSON.parse(text, BufferJSON.reviver) : undefined)
 
-export function createWhatsApp({ sessionPath, logger, onMessage }) {
+export function createWhatsApp({ openSession, logger, onMessage }) {
   const status = { state: 'connecting', qr: null, name: null, problem: null }
   const sent = new Map() // our own recent messages: id -> content, for WhatsApp's resend requests
   const acks = new Map() // message id -> { status, serverId }
@@ -28,9 +26,10 @@ export function createWhatsApp({ sessionPath, logger, onMessage }) {
   }
 
   async function start() {
-    auth = await useSqliteAuthState({ dbPath: sessionPath })
+    const session = await openSession()
+    auth = session
     const current = makeWASocket({
-      auth: { creds: auth.state.creds, keys: makeCacheableSignalKeyStore(auth.state.keys, logger) },
+      auth: { creds: session.state.creds, keys: makeCacheableSignalKeyStore(session.state.keys, logger) },
       autoConnect: false,
       markOnlineOnConnect: false,
       logger,
@@ -38,7 +37,13 @@ export function createWhatsApp({ sessionPath, logger, onMessage }) {
       getMessage: async key => sent.get(key.id),
     })
     sock = current
-    current.ev.on('creds.update', auth.saveCreds)
+    current.ev.on('creds.update', async () => {
+      try {
+        await session.saveCreds()
+      } catch (err) {
+        logger.error({ err: err?.message }, 'Could not save the WhatsApp login')
+      }
+    })
     current.ev.on('connection.update', update => onConnection(current, update))
     current.ev.on('messages.upsert', ({ messages }) => {
       for (const m of messages) {
@@ -97,8 +102,7 @@ export function createWhatsApp({ sessionPath, logger, onMessage }) {
     sock = undefined
     Object.assign(status, { state: 'connecting', qr: null, name: null })
     await old?.destroy()
-    auth.close()
-    for (const suffix of ['', '-wal', '-shm']) await rm(sessionPath + suffix, { force: true })
+    await auth.clear()
     groups.clear()
     await start()
   }

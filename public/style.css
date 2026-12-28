@@ -37,7 +37,12 @@ a { color: var(--green); text-underline-offset: 3px; }
   padding: 20px 0;
 }
 .brand { font: 600 18px/1 var(--sign); }
-nav { display: flex; gap: 24px; }
+nav { display: flex; align-items: center; gap: 24px; }
+nav button { height: 36px; }
+.login { max-width: 460px; }
+.login h1 { font-size: 48px; }
+.login p:not(.error) { color: var(--soft); }
+.login form { margin-top: 24px; }
 nav a {
   padding: 8px 0;
   color: var(--soft);
