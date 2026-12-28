@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post Once</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <p class="brand">Post Once</p>
+      <nav>
+        <a href="#posts">Posts</a>
+        <a href="#setup">Setup</a>
+      </nav>
+    </div>
+    <h1 id="headline" aria-live="polite">Starting</h1>
+    <p id="subline"></p>
+  </header>
+
+  <main>
+    <section id="posts" aria-label="Posts" hidden>
+      <div id="post-list"></div>
+      <p id="no-posts" class="empty" hidden>No flyers yet. Send an image in the WhatsApp group with a caption that starts with <b>#post</b>, and it shows up here.</p>
+    </section>
+
+    <section id="setup" aria-label="Setup" hidden>
+      <ol class="steps">
+        <li id="step-whatsapp">
+          <h2>Link the spare WhatsApp number</h2>
+          <div id="wa-qr" class="qr" hidden>
+            <img id="qr" alt="QR code for linking WhatsApp" width="280" height="280">
+            <p>On the spare phone, open WhatsApp, then <b>Settings</b>, <b>Linked devices</b>, <b>Link a device</b>. Point the camera at this code.</p>
+          </div>
+          <p id="wa-text"></p>
+          <p id="wa-problem" class="error" hidden></p>
+          <button id="unlink" type="button" class="quiet" hidden>Unlink this number</button>
+        </li>
+
+        <li id="step-group">
+          <h2>Choose the group to watch</h2>
+          <p>The spare number must be a member. Only this group can publish.</p>
+          <form id="group-form">
+            <label for="group">Group</label>
+            <div class="row">
+              <select id="group" required></select>
+              <button>Save group</button>
+              <button type="button" class="quiet" id="reload-groups">Reload list</button>
+            </div>
+            <p class="error" role="alert"></p>
+          </form>
+        </li>
+
+        <li id="step-channel">
+          <h2>Choose the WhatsApp Channel</h2>
+          <p id="channel-now"></p>
+          <form id="channel-form">
+            <label for="channel">Channel link</label>
+            <div class="row">
+              <input id="channel" type="url" required placeholder="https://whatsapp.com/channel/..." autocomplete="off">
+              <button>Save Channel</button>
+            </div>
+            <p class="error" role="alert"></p>
+          </form>
+        </li>
+
+        <li id="step-buffer">
+          <h2>Connect Facebook, Instagram and LinkedIn</h2>
+          <p>Connect the three accounts in a free <a href="https://publish.buffer.com" target="_blank" rel="noreferrer">Buffer</a> account, then <a href="https://publish.buffer.com/settings/api" target="_blank" rel="noreferrer">create an API key</a> with every permission ticked. The key is stored only on this computer.</p>
+          <form id="key-form">
+            <label for="key">Buffer API key</label>
+            <div class="row">
+              <input id="key" type="password" required autocomplete="off">
+              <button>Save key</button>
+            </div>
+            <p class="error" role="alert"></p>
+          </form>
+          <div id="accounts" hidden>
+            <div id="account-list"></div>
+            <button type="button" class="quiet" id="reload-accounts">Check accounts again</button>
+            <p id="buffer-error" class="error" role="alert"></p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

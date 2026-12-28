@@ -1,0 +1,20 @@
+{
+  "name": "post-once",
+  "version": "1.0.0",
+  "description": "Post a flyer once in a WhatsApp group and publish it to Facebook, Instagram, LinkedIn and a WhatsApp Channel",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "baileys": "7.3.1",
+    "pino": "10.4.0",
+    "qrcode": "1.5.4",
+    "sharp": "0.35.6"
+  }
+}
